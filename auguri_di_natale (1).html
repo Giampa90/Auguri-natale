@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport ottimizzato per iPhone e schermi mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Auguri di Natale</title>
+    <!-- Meta tag Open Graph per anteprima innocua su WhatsApp e iMessage -->
+    <meta property="og:title" content="Auguri di Natale">
+    <meta property="og:description" content="Apri il tuo biglietto di auguri speciale!">
+    <meta property="og:type" content="website">
+    <meta name="description" content="Apri il tuo biglietto di auguri speciale!">
+    <style>
+        /* Reset e stile base per occupare tutto lo schermo senza scroll */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #050505;
+        }
+
+        /* Utility per nascondere/mostrare le fasi */
+        .screen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* =========================================
+           FASE 1: TERMINALE HACKER / SCANSIONE AUTOMATICA
+           ========================================= */
+        #terminal-screen {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: "Courier New", Courier, Menlo, Monaco, monospace;
+            padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+            justify-content: flex-start;
+            align-items: stretch;
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #00ff4155;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: #00ff41;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #ff2a2a;
+            border-radius: 50%;
+            margin-right: 6px;
+            box-shadow: 0 0 8px #ff2a2a;
+            animation: blink 0.6s infinite alternate;
+        }
+
+        #terminal-logs {
+            flex: 1;
+            overflow: hidden;
+            font-size: 13px;
+            line-height: 1.55;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.4);
+        }
+
+        .log-line {
+            margin-bottom: 4px;
+            word-break: break-word;
+            opacity: 0;
+            animation: fadeInLine 0.1s forwards;
+        }
+
+        .log-line.warn {
+            color: #ffcc00;
+            text-shadow: 0 0 5px rgba(255, 204, 0, 0.4);
+        }
+
+        .log-line.danger {
+            color: #ff3b30;
+            font-weight: bold;
+            text-shadow: 0 0 6px rgba(255, 59, 48, 0.6);
+        }
+
+        @keyframes fadeInLine {
+            to { opacity: 1; }
+        }
+
+        /* Barra di caricamento */
+        .progress-container {
+            margin-top: 20px;
+            padding-top: 14px;
+            border-top: 1px solid #00ff4144;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 8px;
+            color: #00ff41;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 14px;
+            background-color: #111;
+            border: 1px solid #00ff41;
+            border-radius: 3px;
+            overflow: hidden;
+            padding: 1px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ff41, #ffcc00, #ff2a2a);
+            transition: width 0.12s linear;
+            box-shadow: 0 0 10px rgba(255, 42, 42, 0.6);
+        }
+
+        /* Messaggio finale rosso lampeggiante */
+        #final-warning {
+            display: none;
+            margin-top: 18px;
+            padding: 12px;
+            border: 2px solid #ff2a2a;
+            background-color: rgba(255, 42, 42, 0.15);
+            color: #ff2a2a;
+            text-align: center;
+            font-weight: bold;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            animation: blinkHard 0.35s infinite alternate;
+            text-shadow: 0 0 8px rgba(255, 42, 42, 0.8);
+        }
+
+        @keyframes blink {
+            from { opacity: 1; }
+            to { opacity: 0.3; }
+        }
+
+        @keyframes blinkHard {
+            from { opacity: 1; background-color: rgba(255, 42, 42, 0.25); }
+            to { opacity: 0.35; background-color: rgba(255, 42, 42, 0.05); }
+        }
+
+        /* =========================================
+           FASE 2: FINALE NATALIZIO CON NEVE
+           ========================================= */
+        #christmas-screen {
+            background: radial-gradient(circle at center, #c81d25 0%, #8e0e14 65%, #4a0407 100%);
+            color: #fff;
+            text-align: center;
+            padding: max(30px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+            overflow: hidden;
+        }
+
+        #snow-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .christmas-card {
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 215, 0, 0.6);
+            border-radius: 24px;
+            padding: 36px 24px;
+            max-width: 340px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+            animation: cardReveal 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes cardReveal {
+            0% { transform: scale(0.5) translateY(30px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .christmas-emoji {
+            font-size: 54px;
+            margin-bottom: 12px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .christmas-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.2;
+            margin-bottom: 14px;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .christmas-subtitle {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffd700;
+            margin-bottom: 28px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .replay-button {
+            background: linear-gradient(135deg, #ffd700 0%, #f5a623 100%);
+            color: #5c0a0e;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .replay-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FASE 1: Terminale hacker (attivo subito all'apertura) -->
+    <div id="terminal-screen" class="screen active">
+        <div class="terminal-header">
+            <span><span class="status-dot"></span>REMOTE_SHELL // iOS</span>
+            <span id="clock-display">ROOT</span>
+        </div>
+
+        <div id="terminal-logs"></div>
+
+        <div class="progress-container">
+            <div class="progress-label">
+                <span id="progress-status">Inizializzazione...</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progress-fill" class="progress-bar-fill"></div>
+            </div>
+        </div>
+
+        <div id="final-warning">
+            ACCESSO COMPLETATO. INVIO DATI IN CORSO...
+        </div>
+    </div>
+
+    <!-- FASE 2: Scherzo rivelato (Natale) -->
+    <div id="christmas-screen" class="screen">
+        <canvas id="snow-canvas"></canvas>
+        <div class="christmas-card">
+            <div class="christmas-emoji">🎅🎄</div>
+            <h1 class="christmas-title">Ti sei spaventata eh?</h1>
+            <p class="christmas-subtitle">Buon Natale! 🎄🎅</p>
+            <button id="replay-btn" class="replay-button">Rifai lo scherzo</button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const terminalScreen = document.getElementById('terminal-screen');
+            const christmasScreen = document.getElementById('christmas-screen');
+            const replayBtn = document.getElementById('replay-btn');
+
+            const logsContainer = document.getElementById('terminal-logs');
+            const progressFill = document.getElementById('progress-fill');
+            const progressPercent = document.getElementById('progress-percent');
+            const progressStatus = document.getElementById('progress-status');
+            const finalWarning = document.getElementById('final-warning');
+
+            const snowCanvas = document.getElementById('snow-canvas');
+            const ctx = snowCanvas.getContext('2d');
+
+            let snowAnimationId = null;
+            let flakes = [];
+            let logInterval = null;
+            let progressInterval = null;
+            let revealTimeout = null;
+
+            // Elenco delle righe finte che scorrono nel terminale
+            const logSequence = [
+                { text: '> Connessione a iPhone rilevata...', type: '' },
+                { text: '> Verifica indirizzo IP locale: 192.168.1.47', type: '' },
+                { text: '> Bypass sicurezza iOS...', type: 'warn' },
+                { text: '> Exploit kernel [OK] - Privilegi root ottenuti', type: 'danger' },
+                { text: '> Accesso a Foto e Galleria...', type: '' },
+                { text: '> Scansione album "Recenti" (1.428 elementi)...', type: '' },
+                { text: '> Esportazione contatti...', type: '' },
+                { text: '> Lettura database Rubrica.sql...', type: '' },
+                { text: '> Download cronologia Safari...', type: 'warn' },
+                { text: '> Copia password portachiavi...', type: 'danger' },
+                { text: '> Recupero sessioni attive e cookie...', type: '' },
+                { text: '> Compressione archivio dati_utente.zip...', type: '' },
+                { text: '> Connessione al server remoto in corso...', type: 'danger' }
+            ];
+
+            // Funzione helper per la vibrazione (dove supportata dal browser)
+            function triggerVibrate(pattern) {
+                try {
+                    if (navigator.vibrate) {
+                        navigator.vibrate(pattern);
+                    }
+                } catch (e) {
+                    // Ignora se non supportata (es. iOS Safari)
+                }
+            }
+
+            // Pulisce eventuali timer attivi
+            function clearAllTimers() {
+                if (logInterval) clearInterval(logInterval);
+                if (progressInterval) clearInterval(progressInterval);
+                if (revealTimeout) clearTimeout(revealTimeout);
+                logInterval = null;
+                progressInterval = null;
+                revealTimeout = null;
+            }
+
+            // Avvia la fase del terminale
+            function startTerminalSequence() {
+                clearAllTimers();
+                stopSnow();
+
+                christmasScreen.classList.remove('active');
+                terminalScreen.classList.add('active');
+
+                logsContainer.innerHTML = '';
+                progressFill.style.width = '0%';
+                progressPercent.textContent = '0%';
+                progressStatus.textContent = 'Inizializzazione...';
+                finalWarning.style.display = 'none';
+
+                triggerVibrate([100, 50, 100]);
+
+                let logIndex = 0;
+                const totalLogs = logSequence.length;
+                logInterval = setInterval(() => {
+                    if (logIndex < totalLogs) {
+                        const item = logSequence[logIndex];
+                        const line = document.createElement('div');
+                        line.className = 'log-line ' + item.type;
+                        line.textContent = item.text;
+                        logsContainer.appendChild(line);
+                        logIndex++;
+                    } else {
+                        clearInterval(logInterval);
+                        logInterval = null;
+                    }
+                }, 290);
+
+                // Gestione barra di progresso da 0% a 100%
+                let progress = 0;
+                progressInterval = setInterval(() => {
+                    const step = Math.floor(Math.random() * 6) + 2;
+                    progress = Math.min(100, progress + step);
+
+                    progressFill.style.width = progress + '%';
+                    progressPercent.textContent = progress + '%';
+
+                    if (progress < 40) {
+                        progressStatus.textContent = 'Bypass sicurezza...';
+                    } else if (progress < 80) {
+                        progressStatus.textContent = 'Estrazione dati...';
+                    } else if (progress < 100) {
+                        progressStatus.textContent = 'Trasferimento pacchetti...';
+                    } else {
+                        clearInterval(progressInterval);
+                        progressInterval = null;
+                        progressStatus.textContent = 'COMPLETATO';
+                        finalWarning.style.display = 'block';
+                        triggerVibrate([250, 80, 250, 80, 400]);
+
+                        // Dopo 1.5 secondi rivela lo scherzo di Natale
+                        revealTimeout = setTimeout(showChristmasReveal, 1500);
+                    }
+                }, 130);
+            }
+
+            // Mostra la schermata finale di Natale
+            function showChristmasReveal() {
+                terminalScreen.classList.remove('active');
+                christmasScreen.classList.add('active');
+                startSnow();
+            }
+
+            // Animazione della neve su Canvas
+            function resizeCanvas() {
+                snowCanvas.width = window.innerWidth;
+                snowCanvas.height = window.innerHeight;
+            }
+
+            function initFlakes() {
+                flakes = [];
+                const count = 90;
+                for (let i = 0; i < count; i++) {
+                    flakes.push({
+                        x: Math.random() * snowCanvas.width,
+                        y: Math.random() * snowCanvas.height,
+                        r: Math.random() * 3.5 + 1.5,
+                        d: Math.random() * 1.5 + 0.5,
+                        drift: (Math.random() - 0.5) * 0.8
+                    });
+                }
+            }
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.beginPath();
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+                }
+                ctx.fill();
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.d * 1.4;
+                    f.x += f.drift + Math.sin(f.y * 0.01) * 0.4;
+
+                    if (f.y > snowCanvas.height + 5) {
+                        f.y = -5;
+                        f.x = Math.random() * snowCanvas.width;
+                    }
+                    if (f.x > snowCanvas.width + 5) f.x = -5;
+                    if (f.x < -5) f.x = snowCanvas.width + 5;
+                }
+
+                snowAnimationId = requestAnimationFrame(drawSnow);
+            }
+
+            function startSnow() {
+                resizeCanvas();
+                initFlakes();
+                if (snowAnimationId) cancelAnimationFrame(snowAnimationId);
+                drawSnow();
+            }
+
+            function stopSnow() {
+                if (snowAnimationId) {
+                    cancelAnimationFrame(snowAnimationId);
+                    snowAnimationId = null;
+                }
+            }
+
+            window.addEventListener('resize', () => {
+                if (christmasScreen.classList.contains('active')) {
+                    resizeCanvas();
+                }
+            });
+
+            // Evento per rifare lo scherzo
+            replayBtn.addEventListener('click', startTerminalSequence);
+
+            // Partenza automatica dopo 300ms dal caricamento del DOM
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(startTerminalSequence, 300);
+            });
+        })();
+    </script>
+</body>
+</html>
